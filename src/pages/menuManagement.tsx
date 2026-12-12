@@ -28,7 +28,7 @@ import {
   FiInfo,
   FiX,
 } from "react-icons/fi";
-import { API_BASE_URL } from "../config";
+import { API_BASE_URL, USE_SOCKET } from "../config";
 
 interface MenuItem {
   id: string;
@@ -74,6 +74,43 @@ interface MenuApiResponse {
 const API_URL = API_BASE_URL;
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_URL;
+
+// Foto diperkecil dulu (sisi terpanjang maks 800px, JPEG) supaya data Base64
+// yang disimpan di database tetap kecil dan muat di batas request hosting.
+const compressImage = (file: File, maxSize = 800, quality = 0.8) =>
+  new Promise<string>((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const image = new window.Image();
+
+    image.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+
+      const context = canvas.getContext("2d");
+      URL.revokeObjectURL(objectUrl);
+
+      if (!context) {
+        reject(new Error("Canvas tidak tersedia"));
+        return;
+      }
+
+      // Latar putih agar bagian transparan (PNG) tidak menjadi hitam.
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      resolve(canvas.toDataURL("image/jpeg", quality));
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("File bukan gambar"));
+    };
+
+    image.src = objectUrl;
+  });
 
 const formatRupiah = (value: number) =>
   `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
@@ -244,17 +281,23 @@ export default function MenuManagement() {
   useEffect(() => {
     void fetchMenu();
 
-    const socket = io(SOCKET_URL);
+    const socket = USE_SOCKET ? io(SOCKET_URL) : null;
 
     const handleMenuChanged = () => {
       void fetchMenu();
     };
 
-    socket.on("menu:changed", handleMenuChanged);
+    socket?.on("menu:changed", handleMenuChanged);
+
+    // Tanpa Socket.IO (deploy di Vercel), menu diambil ulang secara berkala.
+    const interval = USE_SOCKET
+      ? undefined
+      : window.setInterval(handleMenuChanged, 15000);
 
     return () => {
-      socket.off("menu:changed", handleMenuChanged);
-      socket.disconnect();
+      window.clearInterval(interval);
+      socket?.off("menu:changed", handleMenuChanged);
+      socket?.disconnect();
     };
   }, []);
 
@@ -263,29 +306,32 @@ export default function MenuManagement() {
   // ==========================================
 
   const handleImageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
 
     if (!file) return;
 
-    if (file.size > 2 * 1024 * 1024) {
-      setError("Ukuran foto terlalu besar! Maksimal 2MB.");
-      showToast("Ukuran foto maksimal 2MB", "error");
-      event.target.value = "";
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Ukuran foto terlalu besar! Maksimal 10MB.");
+      showToast("Ukuran foto maksimal 10MB", "error");
+      input.value = "";
       return;
     }
 
     setError("");
 
-    const reader = new FileReader();
-
-    reader.onloadend = () => {
-      setFormData((previous) => ({
-        ...previous,
-        imageUrl: reader.result as string,
-      }));
-    };
-
-    reader.readAsDataURL(file);
+    compressImage(file)
+      .then((dataUrl) => {
+        setFormData((previous) => ({
+          ...previous,
+          imageUrl: dataUrl,
+        }));
+      })
+      .catch(() => {
+        setError("File yang dipilih bukan foto yang bisa dibaca.");
+        showToast("Foto tidak bisa dibaca", "error");
+        input.value = "";
+      });
   };
 
   // ==========================================

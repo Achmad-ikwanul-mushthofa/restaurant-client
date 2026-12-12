@@ -11,7 +11,7 @@ import { MdOutlineTableRestaurant, MdPowerSettingsNew } from "react-icons/md";
 import { io } from "socket.io-client";
 import { QRCodeSVG } from "qrcode.react";
 import api from "../api/axios";
-import { SOCKET_URL as SOCKET_BASE_URL } from "../config";
+import { SOCKET_URL as SOCKET_BASE_URL, USE_SOCKET } from "../config";
 
 const CUSTOMER_APP_URL = (
   import.meta.env.VITE_CUSTOMER_APP_URL || "http://localhost:5174"
@@ -212,7 +212,7 @@ export default function Tables() {
   useEffect(() => {
     void fetchTables(true);
 
-    const socket = io(SOCKET_URL);
+    const socket = USE_SOCKET ? io(SOCKET_URL) : null;
 
     const resolveTableId = (event: TableSocketEvent) => {
       if (event.tableId || event.id) {
@@ -258,26 +258,27 @@ export default function Tables() {
       void fetchTables(false);
     };
 
-    socket.on("table:occupied", handleTableOccupied);
-    socket.on("table:available", handleTableAvailable);
-    socket.on("table:status-changed", handleTableChanged);
-    socket.on("table:created", handleTableChanged);
-    socket.on("table:deleted", handleTableChanged);
+    socket?.on("table:occupied", handleTableOccupied);
+    socket?.on("table:available", handleTableAvailable);
+    socket?.on("table:status-changed", handleTableChanged);
+    socket?.on("table:created", handleTableChanged);
+    socket?.on("table:deleted", handleTableChanged);
 
+    // Tanpa Socket.IO (deploy di Vercel), refresh dibuat lebih sering.
     const interval = window.setInterval(() => {
       void fetchTables(false);
-    }, 15000);
+    }, USE_SOCKET ? 15000 : 5000);
 
     return () => {
       window.clearInterval(interval);
 
-      socket.off("table:occupied", handleTableOccupied);
-      socket.off("table:available", handleTableAvailable);
-      socket.off("table:status-changed", handleTableChanged);
-      socket.off("table:created", handleTableChanged);
-      socket.off("table:deleted", handleTableChanged);
+      socket?.off("table:occupied", handleTableOccupied);
+      socket?.off("table:available", handleTableAvailable);
+      socket?.off("table:status-changed", handleTableChanged);
+      socket?.off("table:created", handleTableChanged);
+      socket?.off("table:deleted", handleTableChanged);
 
-      socket.disconnect();
+      socket?.disconnect();
     };
   }, [fetchTables]);
 
