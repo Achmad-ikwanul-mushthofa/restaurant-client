@@ -28,6 +28,7 @@ import {
   FiInfo,
   FiX,
 } from "react-icons/fi";
+import { API_BASE_URL } from "../config";
 
 interface MenuItem {
   id: string;
@@ -70,7 +71,7 @@ interface MenuApiResponse {
   message?: string;
 }
 
-const API_URL = "http://localhost:3000";
+const API_URL = API_BASE_URL;
 
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || API_URL;
 

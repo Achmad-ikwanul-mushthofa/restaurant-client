@@ -2,7 +2,6 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useState,
 } from "react";
 import { CheckCircle2, XCircle, Info, AlertTriangle, X } from "lucide-react";

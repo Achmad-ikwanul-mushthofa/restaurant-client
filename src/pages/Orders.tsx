@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Invoice from "../components/invoice/invoice";
+import { API_BASE_URL } from "../config";
 
-const API_URL = "http://localhost:3000";
+const API_URL = API_BASE_URL;
 
 const formatRupiah = (value: number) => {
   return `Rp ${Number(value || 0).toLocaleString("id-ID")}`;

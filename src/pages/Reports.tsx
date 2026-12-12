@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import * as XLSX from "xlsx";
+import { API_BASE_URL } from "../config";
 
 const formatRupiah = (value: number) => {
   return `Rp ${Number(value || 0).toLocaleString("id-ID")}`;
@@ -154,7 +155,7 @@ export default function Reports() {
         const { startDate, endDate } = getDateRange(period);
 
         const url =
-          `http://localhost:3000/api/reports` +
+          `${API_BASE_URL}/api/reports` +
           `?startDate=${startDate}` +
           `&endDate=${endDate}`;
 

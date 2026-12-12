@@ -11,12 +11,13 @@ import { MdOutlineTableRestaurant, MdPowerSettingsNew } from "react-icons/md";
 import { io } from "socket.io-client";
 import { QRCodeSVG } from "qrcode.react";
 import api from "../api/axios";
+import { SOCKET_URL as SOCKET_BASE_URL } from "../config";
 
 const CUSTOMER_APP_URL = (
   import.meta.env.VITE_CUSTOMER_APP_URL || "http://localhost:5174"
 ).replace(/\/$/, "");
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:3000";
+const SOCKET_URL = SOCKET_BASE_URL;
 
 interface TableSession {
   id: string;

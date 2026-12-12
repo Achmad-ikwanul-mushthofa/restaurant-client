@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import CustomerTable from "./components/CustomerTable";
 import AddCustomerModal from "./components/AddCustomerModal";
 import CustomerDetailModal from "./components/CustomerDetailModal";
+import { API_BASE_URL } from "../../config";
 
 interface Membership {
   id: string;
@@ -39,7 +40,7 @@ export default function Customers() {
 
       const token = localStorage.getItem("token");
 
-      const response = await fetch("http://localhost:3000/api/customers", {
+      const response = await fetch(`${API_BASE_URL}/api/customers`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

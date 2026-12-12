@@ -1,7 +1,8 @@
 import axios from "axios";
+import { API_BASE_URL } from "../config";
 
 const api = axios.create({
-  baseURL: "http://localhost:3000/api", // Sesuaikan port backend kamu
+  baseURL: `${API_BASE_URL}/api`,
 });
 
 // Interceptor untuk menyisipkan Bearer Token otomatis

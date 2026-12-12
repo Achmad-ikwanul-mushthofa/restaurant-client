@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE_URL } from "../../../config";
 
 interface Membership {
   id: string;
@@ -68,7 +69,7 @@ export default function CustomerDetailModal({
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `http://localhost:3000/api/customers/${customer.id}/orders`,
+          `${API_BASE_URL}/api/customers/${customer.id}/orders`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -115,7 +116,7 @@ export default function CustomerDetailModal({
       const token = localStorage.getItem("token");
 
       const response = await fetch(
-        "http://localhost:3000/api/customers/membership",
+        `${API_BASE_URL}/api/customers/membership`,
         {
           method: "POST",
           headers: {

@@ -20,6 +20,7 @@ import {
   FiCalendar,
   FiChevronDown,
 } from "react-icons/fi";
+import { API_BASE_URL } from "../config";
 
 interface StaffUser {
   id: string;
@@ -60,7 +61,7 @@ export default function StaffManagement() {
         throw new Error("Token login tidak ditemukan. Silakan login kembali.");
       }
 
-      const res = await fetch("http://localhost:3000/api/auth/staff", {
+      const res = await fetch(`${API_BASE_URL}/api/auth/staff`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -188,8 +189,8 @@ export default function StaffManagement() {
       }
 
       const url = editingStaff
-        ? `http://localhost:3000/api/auth/staff/${editingStaff.id}`
-        : "http://localhost:3000/api/auth/register";
+        ? `${API_BASE_URL}/api/auth/staff/${editingStaff.id}`
+        : `${API_BASE_URL}/api/auth/register`;
 
       const method = editingStaff ? "PUT" : "POST";
 
@@ -254,7 +255,7 @@ export default function StaffManagement() {
         throw new Error("Token login tidak ditemukan. Silakan login kembali.");
       }
 
-      const res = await fetch(`http://localhost:3000/api/auth/staff/${id}`, {
+      const res = await fetch(`${API_BASE_URL}/api/auth/staff/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${token}`,
